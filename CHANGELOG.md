@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The coverage floor of the tests follows the measured value:** it goes from 92 to 95 percent, so a drop in the coverage of the tests is caught by the CI.
+
 - **Token and password files saved with a byte order mark are read:** a file written by an editor of Windows as "UTF-8 with BOM" kept the mark in front of the secret, so the credential was refused or could not be sent in a header. The mark is dropped now; a file in another encoding (UTF-16) is refused with a clear message. The same holds for the identity key file of the server (shared module of the SDK).
 
 ## [0.2.6] - Retried slow or cut answers and honest no-signal and stale series
