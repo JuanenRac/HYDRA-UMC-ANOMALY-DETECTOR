@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - **The coverage floor of the tests follows the measured value:** it goes from 92 to 95 percent, so a drop in the coverage of the tests is caught by the CI.
+- **A number larger than a float in the settings of the diagnosis, of the order tracking, of the robust baseline or in a sample rate is refused instead of ending in an unhandled error:** JSON allows integers of any size, and checking that one is finite raised an overflow error. The machine description, the settings of the diagnosis and the reading of a spectrum are now covered by tests of every refusal.
 
 - **Token and password files saved with a byte order mark are read:** a file written by an editor of Windows as "UTF-8 with BOM" kept the mark in front of the secret, so the credential was refused or could not be sent in a header. The mark is dropped now; a file in another encoding (UTF-16) is refused with a clear message. The same holds for the identity key file of the server (shared module of the SDK).
 

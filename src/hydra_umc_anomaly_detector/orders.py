@@ -26,6 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .fft import Spectrum, compute_spectrum
+from .finite import is_finite
 
 MAX_REVOLUTIONS = 4096
 MIN_REVOLUTIONS = 2
@@ -66,7 +67,7 @@ def parse_order_settings(raw: object) -> OrderSettings:
     if isinstance(revs, bool) or not isinstance(revs, int) or (revs != 0 and not MIN_REVOLUTIONS <= revs <= MAX_REVOLUTIONS):
         raise OrderError(f"orderTracking.revolutions must be 0 or an integer from {MIN_REVOLUTIONS} to {MAX_REVOLUTIONS}")
     min_rpm = values.get("min_rpm", 30.0)
-    if isinstance(min_rpm, bool) or not isinstance(min_rpm, (int, float)) or not math.isfinite(min_rpm) or min_rpm <= 0:
+    if isinstance(min_rpm, bool) or not isinstance(min_rpm, (int, float)) or not is_finite(min_rpm) or min_rpm <= 0:
         raise OrderError("orderTracking.minRpm must be a positive number")
     return OrderSettings(enabled=enabled, samples_per_rev=spr, revolutions=revs, min_rpm=float(min_rpm))
 
@@ -113,7 +114,7 @@ def resample_by_angle(
         raise OrderError("signal must be a 1-D array of at least 2 samples")
     if not np.isfinite(data).all():
         raise OrderError("signal must contain only finite numbers (no NaN/Infinity)")
-    if not (math.isfinite(sample_rate) and sample_rate > 0):
+    if not (is_finite(sample_rate) and sample_rate > 0):
         raise OrderError("sample_rate must be positive")
     if samples_per_rev < 8:
         raise OrderError("samples_per_rev must be at least 8")
