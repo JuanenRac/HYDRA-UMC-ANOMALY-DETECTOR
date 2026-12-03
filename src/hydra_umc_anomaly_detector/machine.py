@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .fft import Spectrum
+from .finite import is_finite
 
 LANGUAGES = ("en", "es", "de", "fr", "it", "ja", "zh", "pt")
 MAX_MACHINES = 64
@@ -194,7 +195,7 @@ class DiagnosisSettings:
 
 
 def _number(value: object, what: str, low: float, high: float) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value) or not low <= value <= high:
         raise MachineError(f"{what} must be a number from {low:g} to {high:g}")
     return float(value)
 
@@ -298,7 +299,7 @@ def diagnose(
     harmonics; two or more harmonics give confidence "high", one gives "low"."""
     if lang not in LANGUAGES:
         raise MachineError("lang must be one of " + ", ".join(LANGUAGES))
-    if isinstance(rpm, bool) or not isinstance(rpm, (int, float)) or not math.isfinite(rpm) or rpm < settings.min_rpm:
+    if isinstance(rpm, bool) or not isinstance(rpm, (int, float)) or not is_finite(rpm) or rpm < settings.min_rpm:
         raise MachineError(f"rpm must be a number of at least {settings.min_rpm:g}")
     freqs = spectrum.freqs
     mags = spectrum.magnitudes

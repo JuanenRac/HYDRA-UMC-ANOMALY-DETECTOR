@@ -31,12 +31,12 @@ Recalibrate with real healthy recordings before an alarm is trusted.
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
 
 from .fft import compute_spectrum
+from .finite import is_finite
 
 MAD_TO_SIGMA = 1.4826
 # the distance between the 10th and the 90th percentile of a normal distribution, in standard deviations
@@ -64,7 +64,7 @@ class RobustSettings:
 
     def __post_init__(self) -> None:
         def number(value: object, name: str, low: float, high: float) -> None:
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value) or not low <= value <= high:
                 raise RobustError(f"{name} must be a number from {low:g} to {high:g}")
 
         number(self.quantile, "quantile", 0.5, 1.0)
