@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.7] - Oversized numbers refused, secret files with a byte order mark and a higher coverage floor
 
 - **The coverage floor of the tests follows the measured value:** it goes from 92 to 95 percent, so a drop in the coverage of the tests is caught by the CI.
 - **A number larger than a float in the settings of the diagnosis, of the order tracking, of the robust baseline or in a sample rate is refused instead of ending in an unhandled error:** JSON allows integers of any size, and checking that one is finite raised an overflow error. The machine description, the settings of the diagnosis and the reading of a spectrum are now covered by tests of every refusal.
