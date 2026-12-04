@@ -13,9 +13,9 @@ separate, additive mechanism that would still catch that.
 """
 from __future__ import annotations
 
-import math
 from collections import deque
 from dataclasses import dataclass
+from hydra_umc_anomaly_detector.finite import is_finite
 
 
 class DriftMonitorError(ValueError):
@@ -54,14 +54,14 @@ class DriftMonitor:
         # permanently NaN, which then compares False against the drift
         # threshold forever: drift detection silently, permanently
         # disabled by a single bad sample. Reject at construction instead.
-        if not all(math.isfinite(s) for s in baseline_scores):
+        if not all(is_finite(s) for s in baseline_scores):
             raise DriftMonitorError("baseline_scores must all be finite numbers (no NaN/Infinity)")
         self._baseline_mean = sum(baseline_scores) / len(baseline_scores)
         if self._baseline_mean <= 0:
             raise DriftMonitorError(f"baseline mean score must be positive, got {self._baseline_mean}")
         if window_size < 1:
             raise DriftMonitorError(f"window_size must be positive, got {window_size}")
-        if not math.isfinite(drift_ratio_threshold) or drift_ratio_threshold <= 1.0:
+        if not is_finite(drift_ratio_threshold) or drift_ratio_threshold <= 1.0:
             raise DriftMonitorError(
                 f"drift_ratio_threshold must be a finite number > 1.0 (a rolling mean at or below "
                 f"the real baseline is never drift), got {drift_ratio_threshold}"
@@ -82,7 +82,7 @@ class DriftMonitor:
         `None` before enough recent data exists - an honest "not enough
         evidence yet", never a premature verdict from a half-full window.
         """
-        if not math.isfinite(score):
+        if not is_finite(score):
             # Same fail-open risk as the constructor guard above, but
             # worse here: one bad `score` poisons the rolling window and
             # the resulting NaN mean/ratio would mask real drift for up
