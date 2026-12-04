@@ -18,7 +18,6 @@ from __future__ import annotations
 import ipaddress
 import http.client
 import json
-import math
 import threading
 import urllib.error
 import urllib.request
@@ -28,6 +27,7 @@ from typing import Callable
 from urllib.parse import urlparse
 
 from .registry import SeriesKey
+from hydra_umc_anomaly_detector.finite import is_finite
 
 
 class FleetConfigError(ValueError):
@@ -184,7 +184,7 @@ class FleetTracker:
 
     def _reference(self, key: SeriesKey, track: _Track) -> float | None:
         external = self._reference_for(key)
-        if external is not None and math.isfinite(external) and external > 0:
+        if external is not None and is_finite(external) and external > 0:
             return external
         if len(track.reference_scores) < self.fleet.reference_windows:
             return None
@@ -193,7 +193,7 @@ class FleetTracker:
 
     def observe(self, key: SeriesKey, score: float, timestamp: int, anomalous: bool, threshold: float | None) -> None:
         """Called by the follower for every window it scores."""
-        if not self.fleet.enabled or not math.isfinite(score):
+        if not self.fleet.enabled or not is_finite(score):
             return
         to_propose: tuple[float, float] | None = None
         with self._lock:

@@ -16,10 +16,10 @@ Nothing here stops a machine or opens a work order; it only reports.
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
+from hydra_umc_anomaly_detector.finite import is_finite
 
 SECONDS_PER_DAY = 86400.0
 MAX_POINTS = 1000
@@ -67,11 +67,11 @@ def estimate_rul(times_s: list[float], scores: list[float], limit: float, *, min
         raise RulError(f"at most {MAX_POINTS} points are accepted, got {len(times_s)}")
     if isinstance(min_points, bool) or not isinstance(min_points, int) or min_points < 3:
         raise RulError("min_points must be an integer of at least 3")
-    if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not math.isfinite(limit):
+    if isinstance(limit, bool) or not isinstance(limit, (int, float)) or not is_finite(limit):
         raise RulError("limit must be a finite number")
     for label, values in (("times", times_s), ("scores", scores)):
         for value in values:
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not is_finite(value):
                 raise RulError(f"{label} must all be finite numbers")
     n = len(times_s)
     if n < min_points:
