@@ -31,6 +31,7 @@ from .fft import compute_spectrum
 from .machine import LANGUAGES, DiagnosisSettings, MachineError, diagnose
 from .orders import OrderError, OrderSettings, order_spectrum
 from .rul import RulError, estimate_rul
+from .host_guard import HostGuardMixin
 
 
 MAX_BODY_BYTES = 1024 * 1024
@@ -90,7 +91,7 @@ def _write_json(handler: BaseHTTPRequestHandler, status: int, payload: object) -
     handler.wfile.write(body)
 
 
-class Handler(HealthRouteMixin, MetricsHandlerMixin, BaseHTTPRequestHandler):
+class Handler(HostGuardMixin, HealthRouteMixin, MetricsHandlerMixin, BaseHTTPRequestHandler):
     server: "DetectorServer"
     metrics_service = "hydra-umc-anomaly-detector"
     metrics_version = __version__
