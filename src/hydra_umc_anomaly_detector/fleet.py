@@ -30,6 +30,16 @@ from .registry import SeriesKey
 from hydra_umc_anomaly_detector.finite import is_finite
 
 
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A 3xx answer is an error, never a new request: urllib would copy the credential to whatever address the answer names."""
+
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+_open_url = urllib.request.build_opener(_NoRedirects()).open
+
+
 class FleetConfigError(ValueError):
     """The fleet or maintenance section cannot be used; the message says which key and why."""
 
@@ -151,7 +161,7 @@ class MaintenanceProposer:
             headers["Authorization"] = f"Bearer {self.config.token}"
         request = urllib.request.Request(f"{self.config.url}/maintenance/proposals", data=body, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:
+            with _open_url(request, timeout=self.config.timeout_seconds) as response:
                 response.read()
                 return f"accepted (HTTP {response.status})"
         except urllib.error.HTTPError as error:

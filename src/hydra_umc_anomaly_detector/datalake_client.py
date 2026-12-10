@@ -30,6 +30,16 @@ from dataclasses import dataclass
 from typing import Callable
 
 
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A 3xx answer is an error, never a new request: urllib would copy the credential to whatever address the answer names."""
+
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+_open_url = urllib.request.build_opener(_NoRedirects()).open
+
+
 class DatalakeError(RuntimeError):
     """Raised when a real request to DATALAKE fails or DATALAKE itself
     reports an error - never swallowed silently, since a baseline fit on
@@ -85,7 +95,7 @@ class DatalakeClient:
         for attempt in range(1, self.max_attempts + 1):
             try:
                 request = urllib.request.Request(url, headers={"Authorization": f"Bearer {self.read_token}"} if self.read_token else {})
-                with urllib.request.urlopen(request, timeout=self.timeout_s) as resp:
+                with _open_url(request, timeout=self.timeout_s) as resp:
                     raw = resp.read()
             except urllib.error.HTTPError as e:
                 body = e.read().decode("utf-8", errors="replace")
@@ -113,7 +123,7 @@ class DatalakeClient:
             headers["Authorization"] = f"Bearer {self.ingest_token}"
         request = urllib.request.Request(f"{self.base_url}/ingest", data=body, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_s) as resp:
+            with _open_url(request, timeout=self.timeout_s) as resp:
                 resp.read()
         except urllib.error.HTTPError as e:
             raise DatalakeError(f"DATALAKE returned HTTP {e.code} for /ingest: {e.read().decode('utf-8', errors='replace')}") from e
