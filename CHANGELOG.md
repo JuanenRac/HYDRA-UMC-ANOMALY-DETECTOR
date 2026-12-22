@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Tests of the edge cases of order tracking: settings that are not an object, booleans and NaN where numbers are expected, speeds and signals that are not finite, and the limits of the number of samples and revolutions.
+
 ### Changed
 
 - The lock of the shared tools records the current text of `tools/status_lights.py` and `tools/universal_readme_check.py`.
