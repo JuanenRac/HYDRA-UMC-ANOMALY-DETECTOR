@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
+
 ### Added
 
 - Tests of the edge cases of order tracking: settings that are not an object, booleans and NaN where numbers are expected, speeds and signals that are not finite, and the limits of the number of samples and revolutions.
