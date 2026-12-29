@@ -4,10 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- `fft.py`: the Welch power starts as an array of zeros, so the type check of CI passes again (same results).
+
 - READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
 
 ### Added
 
+- A screenshot in the README, in the eight languages, from a real run with made-up sample data.
 - Tests of the edge cases of order tracking: settings that are not an object, booleans and NaN where numbers are expected, speeds and signals that are not finite, and the limits of the number of samples and revolutions.
 
 ### Changed

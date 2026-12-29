@@ -105,6 +105,16 @@ flowchart TB
 * **Warum `DriftMonitor` ein von `AnomalyDetector.score()` getrennter Mechanismus ist, kein größerer Schwellenwert.** Sie beantworten unterschiedliche echte Fragen: "ist DIESES Fenster anomal" (ein einmaliges Urteil) versus "hat sich der JÜNGSTE Durchschnitt still verschoben" (ein gleitender Trend, robust gegenüber einem einzelnen verrauschten Ausreißer-Fenster). Ein echter simulierter Drift-Test hat gefunden und dokumentiert ehrlich, dass beim Max-Z-Score-Design dieses Detektors bei einem Fehler eines neuen Frequenztyps das eigene Flag eines einzelnen Fensters tatsächlich *vor* dem gleitenden Drift-Signal auslöst - der eigentliche Wert von `DriftMonitor` liegt hier in einer Bestätigung eines anhaltenden Trends, nicht in einer früheren Warnung, und der Code sagt das auch so, statt es zu übertreiben.
 * **Warum `metrics.py` Precision/Recall berechnet, statt die Qualität des Schwellenwerts als Prosa stehen zu lassen.** Das eigene Docstring von `detector.py` behauptete früher nur "gesund bewertet bis zu ~5.3, fehlerhaft bewertet in den Hunderten" - echt, aber keine Zahl, gegen die eine künftige Neujustierung regressionstesten könnte. `precision_recall()` über dasselbe echte Fixture gibt dem einen echten, überprüfbaren Wert (heute 1.0/1.0).
 
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/detect.png" alt="Basislinie und Erkennung" width="100%">
+</p>
+
+<p align="center"><em>Die lokale API lernt aus fehlerfreien synthetischen Fenstern eine Basislinie und markiert ein Fenster mit einer zweiten Schwingung.</em></p>
+
 ## ✨ Funktionen
 
 * **Ein Detektor pro Reihe (`/detectors/{sourceId}/{kind}/{field}/...`).** Ein Motor und eine Spindel schwingen nicht gleich, und eine gemeinsame Referenz nannte die jeweils andere auffällig. `POST /detectors/{sourceId}/{kind}/{field}/fit` passt die Referenz dieser Reihe an (das Tripel, unter dem DATALAKE sie ablegt), `.../detect` bewertet ein Fenster dagegen, `.../drift/init` und `.../drift/observe` geben ihr einen eigenen Drift-Monitor, und `GET /detectors` listet die Reihen und ob jede angepasst ist. Eine Reihe entsteht mit ihrer ersten erfolgreichen Anpassung und es gibt höchstens `--max-series` (64); eine nie angepasste Reihe zu bewerten ergibt `409`, nie ein Urteil einer anderen Referenz; das Anpassen einer Reihe berührt nie eine andere oder die gemeinsame. Schreiben verlangt das Token wie die gemeinsame Referenz, Bewerten ebenfalls, sobald ein Token gesetzt ist (`--no-protect-reads` lässt es offen). `--baseline-dir` speichert eine Referenz pro Reihe und stellt sie beim Start wieder her. Die ursprünglichen Routen bleiben unverändert. *(implementiert, getestet in `tests/test_series.py`)*
@@ -280,7 +290,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 ├── docs/                                        die API-Referenz
 ├── systemd/                                     Dienst-Unit für den CM5
 ├── tools/                                       Build- und Testläufer, Versionserhöhung, CI-Prüfer, README- und Bildgeneratoren samt Prüfungen
-├── images/                                      Banner und die Bilder der README
+├── images/                                      README-Banner und Screenshots
 ├── .github/                                     CI-Workflow und Issue-Vorlagen
 ├── pyproject.toml                               Paketmetadaten und Abhängigkeiten
 ├── hydra-umc.project.json                       Manifest: Version, Reifegrad, Familie

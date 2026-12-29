@@ -87,14 +87,14 @@ def compute_spectrum(signal: np.ndarray | list[float], sample_rate: float, windo
         segment = len(signal) // 2
         step = max(segment // 2, 1)
         taper = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(segment) / segment)
-        power = None
+        power = np.zeros(segment // 2 + 1)
         count_segments = 0
         for start in range(0, len(signal) - segment + 1, step):
             part = signal[start:start + segment]
             spectrum = np.fft.rfft((part - part.mean()) * taper)
-            power = np.abs(spectrum) ** 2 if power is None else power + np.abs(spectrum) ** 2
+            power += np.abs(spectrum) ** 2
             count_segments += 1
-        magnitudes = np.sqrt(power / count_segments) * (2.0 / taper.sum())  # type: ignore[operator]
+        magnitudes = np.sqrt(power / count_segments) * (2.0 / taper.sum())
         freqs = np.fft.rfftfreq(segment, d=1.0 / sample_rate)
         return Spectrum(freqs=freqs[1:], magnitudes=magnitudes[1:])
     if window == "hann":

@@ -105,6 +105,16 @@ flowchart TB
 * **Pourquoi `DriftMonitor` est un mécanisme séparé de `AnomalyDetector.score()`, et non un seuil plus grand.** Ils répondent à des questions réelles différentes : « cette fenêtre-CI est-elle anormale » (un verdict ponctuel) contre « la moyenne RÉCENTE a-t-elle discrètement dérivé » (une tendance glissante, robuste face à une seule fenêtre aberrante bruitée). Un véritable test de dérive simulée a découvert et documente honnêtement que, pour la conception max-z-score de ce détecteur, le propre signal d'une seule fenêtre se déclenche en réalité *avant* le signal de dérive glissante pour un défaut d'un nouveau type de fréquence - la vraie valeur de `DriftMonitor` ici est une confirmation de tendance soutenue, pas une alerte plus précoce, et le code le dit ainsi plutôt que de survendre la chose.
 * **Pourquoi `metrics.py` calcule precision/recall plutôt que de laisser la qualité du seuil en prose.** Le docstring propre de `detector.py` n'affirmait auparavant que « sain noté jusqu'à ~5.3, défectueux noté dans les centaines » - réel, mais pas un chiffre contre lequel un futur réajustement pourrait faire un test de non-régression. `precision_recall()` sur le même jeu de données réel donne à cela une valeur réelle et vérifiable (1.0/1.0 aujourd'hui).
 
+## 🖼️ Captures d'écran
+
+Capturées sur un banc d'essai avec des données d'exemple fictives et sans installation réelle derrière.
+
+<p align="center">
+  <img src="images/screenshots/detect.png" alt="Référence et détection" width="100%">
+</p>
+
+<p align="center"><em>L'API locale apprend une référence à partir de fenêtres synthétiques saines et signale une fenêtre avec une seconde vibration.</em></p>
+
 ## ✨ Fonctionnalités
 
 * **Un détecteur par série (`/detectors/{sourceId}/{kind}/{field}/...`).** Un moteur et une broche ne vibrent pas pareil, et une seule base de référence partagée appelait anormal l'autre. `POST /detectors/{sourceId}/{kind}/{field}/fit` ajuste la base de référence de cette série (le triplet sous lequel DATALAKE la range), `.../detect` note une fenêtre contre elle, `.../drift/init` et `.../drift/observe` lui donnent son propre moniteur de dérive, et `GET /detectors` liste les séries et si chacune est ajustée. Une série est créée par son premier ajustement réussi et il y en a au plus `--max-series` (64) ; noter une série jamais ajustée donne `409`, jamais un verdict d'une autre base ; ajuster une série ne touche jamais une autre ni la partagée. Écrire exige le jeton comme la base partagée, noter aussi dès qu'un jeton est configuré (`--no-protect-reads` le laisse ouvert). `--baseline-dir` enregistre une base par série et les restaure au démarrage. Les routes d'origine ne changent pas. *(implémenté, testé dans `tests/test_series.py`)*
@@ -280,7 +290,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 ├── docs/                                        la référence de l'API
 ├── systemd/                                     unité de service pour la CM5
 ├── tools/                                       exécuteur de build et de tests, montée de version, validateur CI, générateurs et vérifications des README et des images
-├── images/                                      bannière et images du README
+├── images/                                      Bannière et captures du README
 ├── .github/                                     workflow CI et modèles de tickets
 ├── pyproject.toml                               métadonnées du paquet et dépendances
 ├── hydra-umc.project.json                       manifeste : version, maturité, famille

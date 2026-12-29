@@ -106,6 +106,16 @@ flowchart TB
 * **为何 `DriftMonitor` 是与 `AnomalyDetector.score()` 相互独立的机制，而非一个更大的阈值。** 二者回答的是不同的真实问题：“这个窗口是否异常”（一次性判定）与“最近的平均值是否已悄然偏移”（一种滚动趋势，对单个噪声异常窗口具有鲁棒性）。一次真实的模拟漂移测试发现并如实记录了：对于该检测器的 max-z-score 设计，面对一种新频率类型的故障，单一窗口自身的标记实际上会*先于*滚动漂移信号触发——`DriftMonitor` 在此的真实价值在于对持续趋势的确认，而非更早的预警，代码本身也是这样说明的，而不是夸大其词。
 * **为何 `metrics.py` 计算 precision/recall，而不是把阈值质量留作文字描述。** `detector.py` 自身的文档字符串过去只声称“健康样本得分最高约 5.3，故障样本得分为数百”——是真实的，但不是一个未来重新调优时可以据以做回归测试的数字。`precision_recall()` 基于同一个真实测试样本给出了一个真实的、可核验的数值（目前为 1.0/1.0）。
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/detect.png" alt="基线与检测" width="100%">
+</p>
+
+<p align="center"><em>本地 API 从正常的合成窗口学习基线，并标出带有第二种振动的窗口。</em></p>
+
 ## ✨ 功能
 
 * **每个序列一个检测器(`/detectors/{sourceId}/{kind}/{field}/...`)。** 电机和主轴的振动并不相同,共用一个基线会把另一个判为异常。`POST /detectors/{sourceId}/{kind}/{field}/fit` 拟合该序列的基线(DATALAKE 存放它所用的三元组),`.../detect` 对照它给窗口打分,`.../drift/init` 和 `.../drift/observe` 给它独立的漂移监视器,`GET /detectors` 列出各序列及其是否已拟合。序列由第一次成功的拟合创建,最多 `--max-series`(64)个;对从未拟合的序列打分返回 `409`,绝不是来自其他基线的结论;拟合一个序列绝不会触及另一个序列或共用的那个。写入与共用基线一样需要令牌,打分在设置了令牌时同样需要（`--no-protect-reads` 可放开）。`--baseline-dir` 为每个序列保存一份基线并在启动时恢复。原有路由不变。*(已实现,已在 `tests/test_series.py` 中测试)*
@@ -275,7 +285,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 ├── docs/                                        API 参考
 ├── systemd/                                     CM5 的服务单元
 ├── tools/                                       构建与测试运行器、版本提升、CI 校验、README 与图片的生成和检查
-├── images/                                      横幅图与 README 的图片
+├── images/                                      README 横幅和截图
 ├── .github/                                     CI 工作流和 Issue 模板
 ├── pyproject.toml                               包元数据与依赖
 ├── hydra-umc.project.json                       清单：版本、成熟度、系列

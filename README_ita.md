@@ -105,6 +105,16 @@ flowchart TB
 * **Perché `DriftMonitor` è un meccanismo separato da `AnomalyDetector.score()`, e non una soglia più grande.** Rispondono a domande reali diverse: "questa finestra è anomala" (un verdetto puntuale) contro "la media RECENTE si è spostata silenziosamente" (una tendenza mobile, robusta rispetto a una singola finestra anomala rumorosa). Un vero test di deriva simulata ha scoperto e documenta onestamente che, per il design max-z-score di questo rilevatore, il flag proprio di una singola finestra scatta in realtà *prima* del segnale di deriva mobile per un guasto di un nuovo tipo di frequenza - il vero valore di `DriftMonitor` qui è una conferma di tendenza sostenuta, non un allarme più precoce, e il codice lo dichiara così invece di sopravvenderlo.
 * **Perché `metrics.py` calcola precision/recall invece di lasciare la qualità della soglia come prosa.** Il docstring proprio di `detector.py` prima affermava solo "sano valutato fino a ~5.3, difettoso valutato nelle centinaia" - reale, ma non un numero contro cui un futuro ritaratura potesse fare un test di regressione. `precision_recall()` sullo stesso fixture reale dà a questo un valore reale e verificabile (1.0/1.0 oggi).
 
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/detect.png" alt="Linea di base e rilevamento" width="100%">
+</p>
+
+<p align="center"><em>L'API locale apprende una linea di base da finestre sintetiche sane e segnala una finestra con una seconda vibrazione.</em></p>
+
 ## ✨ Funzionalità
 
 * **Un rilevatore per serie (`/detectors/{sourceId}/{kind}/{field}/...`).** Un motore e un mandrino non vibrano allo stesso modo, e un'unica linea di base condivisa chiamava anomalo l'altro. `POST /detectors/{sourceId}/{kind}/{field}/fit` adatta la linea di base di quella serie (la terna con cui DATALAKE la conserva), `.../detect` valuta una finestra contro di essa, `.../drift/init` e `.../drift/observe` le danno un proprio monitor di deriva, e `GET /detectors` elenca le serie e se ciascuna è adattata. Una serie nasce con il suo primo adattamento riuscito e ce ne sono al massimo `--max-series` (64); valutare una serie mai adattata dà `409`, mai un verdetto di un'altra linea di base; adattare una serie non tocca mai un'altra né quella condivisa. Scrivere richiede il token come la linea di base condivisa, valutare anche quando c'è un token (`--no-protect-reads` lo lascia aperto). `--baseline-dir` salva una linea di base per serie e le ripristina all'avvio. Le rotte originali non cambiano. *(implementato, testato in `tests/test_series.py`)*
@@ -280,7 +290,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 ├── docs/                                        il riferimento dell'API
 ├── systemd/                                     unità di servizio per la CM5
 ├── tools/                                       esecutore di build e test, aumento di versione, validatore CI, generatori e controlli di README e immagini
-├── images/                                      banner e immagini del README
+├── images/                                      Banner e schermate del README
 ├── .github/                                     workflow CI e modelli di segnalazione
 ├── pyproject.toml                               metadati del pacchetto e dipendenze
 ├── hydra-umc.project.json                       manifesto: versione, maturità, famiglia
