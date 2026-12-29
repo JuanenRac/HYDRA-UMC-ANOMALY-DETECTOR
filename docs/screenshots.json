@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "detect.png",
+      "alt": {
+        "en": "Baseline and detection",
+        "es": "Línea base y detección",
+        "fr": "Référence et détection",
+        "it": "Linea di base e rilevamento",
+        "de": "Basislinie und Erkennung",
+        "zh": "基线与检测",
+        "ja": "ベースラインと検出",
+        "pt": "Linha de base e deteção"
+      },
+      "caption": {
+        "en": "The local API learns a baseline from healthy synthetic windows and flags a window with a second vibration.",
+        "es": "La API local aprende una línea base con ventanas sintéticas sanas y marca una ventana con una segunda vibración.",
+        "fr": "L'API locale apprend une référence à partir de fenêtres synthétiques saines et signale une fenêtre avec une seconde vibration.",
+        "it": "L'API locale apprende una linea di base da finestre sintetiche sane e segnala una finestra con una seconda vibrazione.",
+        "de": "Die lokale API lernt aus fehlerfreien synthetischen Fenstern eine Basislinie und markiert ein Fenster mit einer zweiten Schwingung.",
+        "zh": "本地 API 从正常的合成窗口学习基线，并标出带有第二种振动的窗口。",
+        "ja": "ローカル API は正常な合成ウィンドウからベースラインを学習し、別の振動を含むウィンドウを検出します。",
+        "pt": "A API local aprende uma linha de base com janelas sintéticas sãs e assinala uma janela com uma segunda vibração."
+      }
+    }
+  ]
+}

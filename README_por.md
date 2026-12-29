@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
 
 > **Verificação de honestidade - o que realmente funciona hoje:** o espetro FFT (`fft.py`), a linha de base estatística por faixa (`baseline.py`), o detetor de anomalias por z-score máximo (`detector.py`), as métricas de precisão/recuperação/F1 sobre um conjunto etiquetado (`metrics.py`), a deteção de deriva por média móvel (`drift.py`), o cliente HTTP real do HYDRA-UMC-DATALAKE (`datalake_client.py`) e a API JSON/HTTP simples (`api.py`) são reais e testados (87 testes a passar: `pytest tests/` - `test_fft.py`, `test_baseline.py`, `test_detector.py`, `test_metrics.py`, `test_drift.py`, `test_datalake_client.py`, `test_api.py`). "Com IA" e "Modelos de aprendizagem" abaixo descrevem processamento de sinal real mais uma linha de base estatística ajustada a partir de janelas conhecidas como saudáveis - não uma rede neuronal treinada, nem aprendizagem contínua em segundo plano: uma linha de base ajusta-se uma vez, no arranque a partir do histórico real do DATALAKE ou através de uma chamada explícita a `POST /baseline/fit`, e mantém-se exatamente nessa versão do modelo até ao ajuste explícito seguinte (veja o próprio versionamento de modelos do `detector.py`). As Fases 3 e 4 do ROTEIRO abaixo (aprendizagem não supervisionada, análise acústica) são totalmente aspiracionais - não existe código para nenhuma delas neste repositório. Veja o `CHANGELOG.md` para saber exatamente o que foi entregue até agora.
 
-> **Estado de segurança (safety e security):** este ecossistema não é um sistema de segurança certificado. Ainda não existe um caminho de E-STOP por hardware, nem limites ou interlocks impostos pelo firmware, nem um comando de movimento verificado; as imagens de firmware são verificadas com CRC-32 e uma assinatura Ed25519, e uma compilação de versão recusa as chaves de desenvolvimento publicadas (os bootloaders do URTC atrás do relé já não usam uma chave partilhada: a placa principal verifica um registo Ed25519 contra uma tabela de chaves públicas, e uma placa de expansão só instala uma imagem quando a placa principal lhe confirmou essa imagem exata); TLS e TLS mútuo são opcionais e estão desativados por defeito; nenhuma placa própria foi ainda montada ou testada. Leia a [base de segurança](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) e o [modelo de ameaças](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) antes de confiar em qualquer afirmação aqui para a segurança de uma pessoa.
+> **Estado de segurança (safety e security):** este ecossistema não é um sistema de segurança certificado. Ainda não existe um caminho de E-STOP por hardware, nem limites ou interlocks impostos pelo firmware; os comandos de movimento só moveram máquinas reais numa impressora 3D e numa máquina pick and place (não numa CNC nem num laser), e nenhuma paragem aqui é uma função de segurança; as imagens de firmware são verificadas com CRC-32 e uma assinatura Ed25519, e uma compilação de versão recusa as chaves de desenvolvimento publicadas (os bootloaders do URTC atrás do relé já não usam uma chave partilhada: a placa principal verifica um registo Ed25519 contra uma tabela de chaves públicas, e uma placa de expansão só instala uma imagem quando a placa principal lhe confirmou essa imagem exata); TLS e TLS mútuo são opcionais e estão desativados por defeito; nenhuma placa própria foi ainda montada ou testada. Leia a [base de segurança](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/SECURITY_BASELINE.md) e o [modelo de ameaças](https://github.com/JuanenRac/HYDRA-UMC-DOCS/blob/main/docs/THREAT_MODEL.md) antes de confiar em qualquer afirmação aqui para a segurança de uma pessoa.
 
 ---
 
@@ -104,6 +104,16 @@ flowchart TB
 * **Como isto se encaixa no resto do ecossistema.** Um serviço irmão sob o HYDRA-UMC-DATALAKE - executa a deteção de anomalias sobre a telemetria que o HYDRA-UMC-TELEMETRY-COLLECTOR já escreveu lá.
 * **Porque o `DriftMonitor` é um mecanismo separado do `AnomalyDetector.score()` e não um limiar maior.** Respondem a perguntas reais diferentes: "ESTA janela é anómala" (um veredicto pontual) contra "a média RECENTE mudou discretamente" (uma tendência móvel, robusta a uma janela atípica ruidosa). Um teste real de deriva simulada descobriu e documenta honestamente que, para o desenho de z-score máximo deste detetor, a marca da própria janela individual dispara *antes* do sinal de deriva móvel para uma falha de tipo frequência nova - o valor real do `DriftMonitor` aqui é a confirmação de uma tendência sustentada, não um aviso mais precoce, e o código di-lo em vez de o vender em excesso.
 * **Porque o `metrics.py` calcula precisão/recuperação em vez de deixar a qualidade do limiar como prosa.** A docstring do próprio `detector.py` só afirmava "o saudável pontuou até ~5,3, o defeituoso pontuou na casa das centenas" - real, mas não um número contra o qual um reajuste futuro possa testar regressões. O `precision_recall()` sobre o mesmo conjunto real dá-lhe um valor real e verificável (1,0/1,0 hoje).
+
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/detect.png" alt="Linha de base e deteção" width="100%">
+</p>
+
+<p align="center"><em>A API local aprende uma linha de base com janelas sintéticas sãs e assinala uma janela com uma segunda vibração.</em></p>
 
 ## ✨ Funcionalidades
 
@@ -279,7 +289,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 ├── docs/                                        a referência da API
 ├── systemd/                                     unidade de serviço para o CM5
 ├── tools/                                       executor de compilação e testes, subida de versão, validador de CI, geradores e verificações de README e imagens
-├── images/                                      faixa e imagens do README
+├── images/                                      Banner e capturas do README
 ├── .github/                                     fluxo de CI e modelos de questões
 ├── pyproject.toml                               metadados do pacote e dependências
 ├── hydra-umc.project.json                       manifesto: versão, maturidade, família
