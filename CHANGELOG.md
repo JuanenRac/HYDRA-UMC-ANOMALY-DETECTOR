@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **A verdict the broker did not take is sent again:** the retained verdict and state topics are retried at every pass until published, so they no longer stay at `normal` after a broker restart while the machine is anomalous.
 - `fft.py`: the Welch power starts as an array of zeros, so the type check of CI passes again (same results).
 
 - READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
