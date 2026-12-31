@@ -281,7 +281,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 │   ├── datalake_client.py                       DATALAKE 的 HTTP 客户端
 │   ├── mqtt_publish.py                          最小的 MQTT 报警发布器
 │   └── metrics.py                               精确率、召回率与 F1
-├── tests/                                       154 项测试（含逼真信号）
+├── tests/                                       674 项测试（含逼真信号）
 ├── docs/                                        API 参考
 ├── systemd/                                     CM5 的服务单元
 ├── tools/                                       构建与测试运行器、版本提升、CI 校验、README 与图片的生成和检查

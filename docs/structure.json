@@ -170,14 +170,14 @@
         {
           "name": "tests/",
           "desc": {
-            "en": "154 tests, with realistic signals",
-            "es": "154 pruebas, con señales realistas",
-            "de": "154 Tests, mit realistischen Signalen",
-            "fr": "154 tests, avec des signaux réalistes",
-            "it": "154 test, con segnali realistici",
-            "ja": "154 件（現実的な信号付き）",
-            "zh": "154 项测试（含逼真信号）",
-            "pt": "154 testes, com sinais realistas"
+            "en": "674 tests, with realistic signals",
+            "es": "674 pruebas, con señales realistas",
+            "de": "674 Tests, mit realistischen Signalen",
+            "fr": "674 tests, avec des signaux réalistes",
+            "it": "674 test, con segnali realistici",
+            "ja": "674 件（現実的な信号付き）",
+            "zh": "674 项测试（含逼真信号）",
+            "pt": "674 testes, com sinais realistas"
           }
         },
         {

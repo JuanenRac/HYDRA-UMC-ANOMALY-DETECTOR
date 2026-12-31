@@ -285,7 +285,7 @@ HYDRA-UMC-ANOMALY-DETECTOR/
 │   ├── datalake_client.py                       HTTP client of DATALAKE
 │   ├── mqtt_publish.py                          minimal MQTT alarm publisher
 │   └── metrics.py                               precision, recall and F1
-├── tests/                                       154 tests, with realistic signals
+├── tests/                                       674 tests, with realistic signals
 ├── docs/                                        the API reference
 ├── systemd/                                     service unit for the CM5
 ├── tools/                                       build and test runner, version bump, CI validator, README and picture generators and checks
