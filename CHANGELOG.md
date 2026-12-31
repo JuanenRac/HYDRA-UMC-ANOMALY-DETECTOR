@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- READMEs: the number of automated tests is the one of the last run on GitHub (674).
+
 ## [0.3.0] - Verdicts are sent again until the broker takes them
 
 ### Fixed
