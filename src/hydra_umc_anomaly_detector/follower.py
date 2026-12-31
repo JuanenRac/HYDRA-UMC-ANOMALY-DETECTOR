@@ -27,7 +27,7 @@ import json
 import sys
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .baseline import BaselineError, save_baseline
@@ -264,12 +264,13 @@ def verdict_message(key: SeriesKey, timestamp: int, name: str, verdict) -> bytes
 class SeriesState:
     cursor: int | None = None  # timestamp (ms) of the last sample already used
     anomalous: bool | None = None
-    verdict: str | None = None  # normal | suspect | anomalous, as last published
+    verdict: str | None = None  # normal | suspect | anomalous, as last worked out
     last_score: float | None = None
     last_timestamp: int | None = None
     windows_scored: int = 0
     note: str = "waiting"
     scored_at: float | None = None  # the clock of this machine when a window was last scored (or when watching began)
+    unsent: dict[str, bytes] = field(default_factory=dict)  # retained messages the broker has not taken yet, the newest per topic
 
 
 @dataclass
@@ -378,11 +379,28 @@ class Follower:
                     self.stats.mqtt_errors += 1
                 self._warn_once(key, "mqtt", f"cannot publish that {key.source_id}/{key.kind}/{key.field} is stale: {error}")
                 return  # tried again at the next pass
+            st.unsent.pop(f"{self.config.topic_prefix}/verdict/{key.source_id}/{key.kind}/{key.field}", None)  # an older verdict is not sent over it
         with self._lock:
             st.verdict = "stale"
 
+    def _send_retained(self, key: SeriesKey, st: SeriesState) -> None:
+        """Publishes what is waiting. A message that fails stays and is tried again at the next pass: the retained topics must not keep an old value."""
+        if self.publisher is None:
+            return
+        for topic in list(st.unsent):
+            try:
+                self.publisher.publish(topic, st.unsent[topic], retain=True)
+            except MqttError as error:
+                with self._lock:
+                    self.stats.mqtt_errors += 1
+                self._warn_once(key, "mqtt", f"cannot publish the verdict of {key.source_id}/{key.kind}/{key.field}: {error}")
+                return
+            del st.unsent[topic]
+            self._warned.discard((key, "mqtt"))
+
     def _follow(self, series: SeriesConfig) -> int:
         key, st = series.key, self.state[series.key]
+        self._send_retained(key, st)
         entry = self.registry.get(key)
         if entry is None or not entry.detector.is_fitted:
             with self._lock:
@@ -467,22 +485,18 @@ class Follower:
                 "threshold": verdict.threshold, "anomalous": verdict.anomalous, "modelVersion": verdict.model_version,
             }).encode("utf-8")
             base = f"{self.config.topic_prefix}/{key.source_id}/{key.kind}/{key.field}"
-            try:
-                if self.config.publish_verdicts and verdict_changed:
-                    self.publisher.publish(
-                        f"{self.config.topic_prefix}/verdict/{key.source_id}/{key.kind}/{key.field}",
-                        verdict_message(key, timestamp, verdict_name, verdict), retain=True,
-                    )
-                if changed or first:
-                    self.publisher.publish(f"{base}/state", message, retain=True)
-                if verdict.anomalous:
+            if self.config.publish_verdicts and verdict_changed:
+                st.unsent[f"{self.config.topic_prefix}/verdict/{key.source_id}/{key.kind}/{key.field}"] = verdict_message(key, timestamp, verdict_name, verdict)
+            if changed or first:
+                st.unsent[f"{base}/state"] = message
+            self._send_retained(key, st)
+            if verdict.anomalous:
+                try:
                     self.publisher.publish(f"{base}/alarm", message, retain=False)
-            except MqttError as error:
-                with self._lock:
-                    self.stats.mqtt_errors += 1
-                self._warn_once(key, "mqtt", f"cannot publish the alarm of {key.source_id}/{key.kind}/{key.field}: {error}")
-            else:
-                self._warned.discard((key, "mqtt"))
+                except MqttError as error:
+                    with self._lock:
+                        self.stats.mqtt_errors += 1
+                    self._warn_once(key, "mqtt", f"cannot publish the alarm of {key.source_id}/{key.kind}/{key.field}: {error}")
 
     def fit_missing(self) -> int:
         """Fit, from its own `train` range in DATALAKE, every series that has no baseline yet (one restored from `--baseline-dir` or fitted

@@ -514,3 +514,25 @@ def test_a_good_training_range_is_parsed_and_the_switch_stays_off_by_default():
     assert config.fit_on_start is False
     train = config.series[0].train
     assert (train.start, train.end, train.before, train.max_points) == (10, 99, None, 500)
+
+
+def test_a_retained_verdict_the_broker_did_not_take_is_sent_again_at_the_next_pass():
+    class OnceDown:
+        def __init__(self):
+            self.down, self.retained = True, {}
+
+        def publish(self, topic, payload, retain=False):
+            if self.down:
+                raise MqttError("down")
+            if retain:
+                self.retained[topic] = json.loads(payload)
+
+    with running_fake_datalake() as (url, datalake):
+        datalake.points = _points(_sine(50.0, 0, WINDOW), 90_000)
+        publisher = OnceDown()
+        follower = Follower(_config(url, publishVerdicts=True), _registry_with_fitted_series(), DatalakeClient(url), sample_rate=RATE, publisher=publisher, clock=lambda: 90.0, log=lambda text: None)
+        assert follower.tick() == 1 and publisher.retained == {}
+        publisher.down = False
+        assert follower.tick() == 0
+        assert any("/verdict/" in topic for topic in publisher.retained)
+        assert any(topic.endswith("/state") for topic in publisher.retained)
