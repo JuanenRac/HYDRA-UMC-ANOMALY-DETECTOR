@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.0] - Verdicts are sent again until the broker takes them
+
 ### Fixed
 
 - **A verdict the broker did not take is sent again:** the retained verdict and state topics are retried at every pass until published, so they no longer stay at `normal` after a broker restart while the machine is anomalous.
